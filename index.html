@@ -64,9 +64,15 @@ const glassMat=new THREE.MeshStandardMaterial({color:0x536c7b,roughness:.45,meta
 const curtainMat=new THREE.MeshStandardMaterial({color:0x493544,roughness:1});
 const roomBox=(w,h,d,x,y,z,material)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);room.add(m);return m;};
 roomBox(28,.35,28,0,-.22,0,floorMat);
-roomBox(28,8,.35,0,3.8,-14,wallMat);
+// Parede do fundo dividida para deixar uma abertura real para a janela.
+roomBox(14.6,8,.35,-6.7,3.8,-14,wallMat);
+roomBox(8.2,8,.35,9.9,3.8,-14,wallMat);
+roomBox(5.2,1.75,.35,3.2,7.125,-14,wallMat);
 roomBox(.35,8,28,-14,3.8,0,wallMat);
-roomBox(.35,8,28,14,3.8,0,sideMat);
+// Parede direita dividida para deixar a abertura da porta.
+roomBox(.35,8,20.95,14,3.8,-3.525,sideMat);
+roomBox(.35,8,4.55,14,3.8,11.725,sideMat);
+roomBox(.35,3.5,2.5,14,6.25,8.2,sideMat);
 roomBox(28,8,.35,0,3.8,14,sideMat);
 // Rodapés
 roomBox(27.8,.22,.12,0,.12,-13.78,trimMat);
@@ -102,7 +108,7 @@ for(const x of [-.94,.94])for(const z of [-2.05,2.05]){
  const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,1.68,.13),metalLeg);leg.position.set(x,.84,z);desk.add(leg);
 }
 // Gabinete no lado esquerdo, abaixo do tampo.
-const tower=new THREE.Group();tower.position.set(-.62,.12,-1.62);desk.add(tower);
+const tower=new THREE.Group();tower.position.set(-.42,.12,-1.48);desk.add(tower);
 const towerBody=new THREE.Mesh(new THREE.BoxGeometry(.68,1.48,.82),darkPlastic);towerBody.position.y=.74;tower.add(towerBody);
 const towerFront=new THREE.Mesh(new THREE.BoxGeometry(.025,1.36,.72),new THREE.MeshStandardMaterial({color:0x303b46,roughness:.5}));towerFront.position.set(.355,.74,0);tower.add(towerFront);
 const towerRing=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,16),new THREE.MeshBasicMaterial({color:0x6babb9}));towerRing.position.set(.372,1.12,-.12);towerRing.rotation.y=Math.PI/2;tower.add(towerRing);
@@ -118,7 +124,7 @@ const standFoot=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.56),metalLeg);stan
 const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,1.18),darkPlastic);keyboard.position.set(-.15,1.9,.72);desk.add(keyboard);
 for(let row=0;row<4;row++)for(let col=0;col<13;col++){
  const keycap=new THREE.Mesh(new THREE.BoxGeometry(.025,.018,.065),new THREE.MeshStandardMaterial({color:0x89939a,roughness:.7}));
- keycap.position.set(-.078,1.944,.23+col*.077+row*.0);keycap.position.z=.28+col*.066;keycap.position.x=-.078+row*.028;desk.add(keycap);
+ keycap.position.set(-.195+row*.03,1.944,.28+col*.066);desk.add(keycap);
 }
 const mouse=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),darkPlastic);mouse.scale.set(.65,.48,1);mouse.position.set(-.13,1.91,1.68);desk.add(mouse);
 // Cadeira com encosto, assento, coluna e base.
@@ -183,7 +189,7 @@ for(const[k,sh,el,hip,knee,ft]of[[-1,'Bone.012','Bone.013','Bone.004','Bone.005'
 
 // Cena limpa: somente o modelo do jogador.
 
-hero.position.set(0,0,0);
+// Ajuste de altura: a sola do modelo termina em y=0.20 e o piso em y=-0.045.\nhero.position.set(0,.245,0);
 hero.rotation.y=Math.PI;
 S.add(hero);
 let yaw=.55,pitch=.22,distance=8.5;
@@ -270,7 +276,7 @@ function animateWalk(dt,moving,speedMode,crouching){
 
  const bounce=grounded?Math.abs(Math.sin(phase*2))*.045*walkBlend:0;
  hero.scale.y=1;
- hero.position.y=jumpHeight+bounce;
+ hero.position.y=.245+jumpHeight+bounce;
 }
 function camera(smooth=false,dt=1){
  const targetHeight=2.35;
