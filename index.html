@@ -26,11 +26,13 @@ document.body.appendChild(R.domElement);
 const S=new THREE.Scene();
 S.background=new THREE.Color(0x111018);
 const C=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,100);
-S.add(new THREE.HemisphereLight(0xe8e3ff,0x302b3c,2));
-const key=new THREE.DirectionalLight(0xffffff,2.2);
+// Iluminação equilibrada: evita que as cores do cenário fiquem superexpostas.
+S.add(new THREE.HemisphereLight(0xe8e3ff,0x302b3c,0.75));
+const key=new THREE.DirectionalLight(0xffffff,0.85);
 key.position.set(5,9,7);S.add(key);
-const fill=new THREE.DirectionalLight(0x9b8acb,.7);
+const fill=new THREE.DirectionalLight(0x9b8acb,0.2);
 fill.position.set(-6,4,-5);S.add(fill);
+R.outputEncoding=THREE.sRGBEncoding;
 // boneco: malha, ossos e pesos vindos do .blend
 const hero=new THREE.Group(),B={},list=[],root=new THREE.Bone();
 for(const [n,p,h] of M.bones){const b=new THREE.Bone();b.userData.h=h;B[n]=b;list.push(b);
