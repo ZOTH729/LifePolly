@@ -112,8 +112,8 @@ const monitor=new THREE.Group();monitor.position.set(-.88,1.88,-1.05);desk.add(m
 const bezel=new THREE.Mesh(new THREE.BoxGeometry(.16,1.42,2.12),darkPlastic);monitor.add(bezel);
 const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.94,1.24),screenMat);screen.rotation.y=Math.PI/2;screen.position.x=.086;monitor.add(screen);
 const screenGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.82,1.12),new THREE.MeshBasicMaterial({color:0x142c3d}));screenGlow.rotation.y=Math.PI/2;screenGlow.position.x=.089;monitor.add(screenGlow);
-const stand=new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.16),metalLeg);stand.position.set(0,-.88,0);monitor.add(stand);
-const standFoot=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.56),metalLeg);standFoot.position.set(0,-1.08,0);monitor.add(standFoot);
+const stand=new THREE.Mesh(new THREE.BoxGeometry(.12,.68,.16),metalLeg);stand.position.set(0,-.37,0);monitor.add(stand);
+const standFoot=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.56),metalLeg);standFoot.position.set(0,-.04,0);monitor.add(standFoot);
 // Teclado e mouse no tampo.
 const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,1.18),darkPlastic);keyboard.position.set(-.15,1.9,.72);desk.add(keyboard);
 for(let row=0;row<4;row++)for(let col=0;col<13;col++){
@@ -276,6 +276,9 @@ function camera(smooth=false,dt=1){
  const targetHeight=2.35;
  cameraTarget.set(hero.position.x,targetHeight+hero.position.y,hero.position.z);
  cameraPosition.set(hero.position.x+Math.sin(yaw)*Math.cos(pitch)*distance,targetHeight+hero.position.y+Math.sin(pitch)*distance+1.6,hero.position.z+Math.cos(yaw)*Math.cos(pitch)*distance);
+ // Evita que a câmera atravesse as paredes quando o jogador chega às bordas.
+ cameraPosition.x=Math.max(-13.1,Math.min(13.1,cameraPosition.x));
+ cameraPosition.z=Math.max(-13.1,Math.min(13.1,cameraPosition.z));
  if(smooth) C.position.lerp(cameraPosition,1-Math.exp(-7*dt));
  else C.position.copy(cameraPosition);
  C.lookAt(cameraTarget);
@@ -315,7 +318,7 @@ document.addEventListener('mousemove',e=>{
  yaw-=e.movementX*.0025;
  pitch=Math.max(-.3,Math.min(.85,pitch+e.movementY*.002));
 });
-R.domElement.addEventListener('wheel',e=>{distance=Math.max(6,Math.min(20,distance+e.deltaY*.012));camera();e.preventDefault()},{passive:false});
+R.domElement.addEventListener('wheel',e=>{distance=Math.max(4.5,Math.min(11,distance+e.deltaY*.012));camera();e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
 function loop(){
  requestAnimationFrame(loop);
