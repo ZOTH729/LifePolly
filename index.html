@@ -360,9 +360,7 @@ loop();
  console.error("Erro ao iniciar LifePolly:", error);
  const panel=document.createElement('pre');
  panel.style.cssText='position:fixed;inset:16px;padding:18px;overflow:auto;white-space:pre-wrap;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:13px monospace';
- panel.textContent='Falha ao iniciar o LifePolly\
-\
-'+(error.stack||error.message||error);
+ panel.textContent='Falha ao iniciar o LifePolly\\n\\n'+(error.stack||error.message||error);
  document.body.appendChild(panel);
 }
 }
@@ -377,8 +375,7 @@ loop();
   if(index>=sources.length){
    const panel=document.createElement('pre');
    panel.style.cssText='position:fixed;inset:16px;padding:18px;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:14px monospace;white-space:pre-wrap';
-   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\
-Verifique sua conexão e tente atualizar a página.';
+   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\\nVerifique sua conexão e tente atualizar a página.';
    document.body.appendChild(panel);
    return;
   }
