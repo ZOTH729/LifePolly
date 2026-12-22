@@ -286,7 +286,7 @@ addEventListener('keydown',e=>{
  if(computerMode){e.preventDefault();if(k==='escape')closeComputer();return;}
  if(k==='e'&&!e.repeat){
   const nearDesk=Math.hypot(hero.position.x-(-8.9),hero.position.z-(-.8))<2.7;
-  if(nearDesk){computerMode=true;computerUI.style.display='block';if(document.pointerLockElement)document.exitPointerLock();return;}
+  if(nearDesk){computerMode=true;for(const key in keys)keys[key]=false;computerUI.style.display='block';if(document.pointerLockElement)document.exitPointerLock();return;}
  }
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','control','shift'].includes(k))e.preventDefault();
  if(k===' '&&!e.repeat&&grounded){verticalVelocity=7.4;grounded=false;}
@@ -342,7 +342,19 @@ function loop(){
  const moving=moveDirection.lengthSq()>0;
  if(moving){
   moveDirection.normalize();
+  const oldX=hero.position.x,oldZ=hero.position.z;
   hero.position.addScaledVector(moveDirection,currentSpeed*dt);
+  // Mantém o personagem dentro do quarto, com margem para não atravessar paredes.
+  hero.position.x=Math.max(-13,Math.min(13,hero.position.x));
+  hero.position.z=Math.max(-13,Math.min(13,hero.position.z));
+  // Colisão simples com o volume da mesa, no plano XZ.
+  const inDesk=hero.position.x>-12.65&&hero.position.x<-9.85&&hero.position.z>-3.45&&hero.position.z<1.85;
+  if(inDesk){
+   const testX=hero.position.x,testZ=hero.position.z;
+   hero.position.x=oldX;
+   if(!(hero.position.x>-12.65&&hero.position.x<-9.85&&testZ>-3.45&&testZ<1.85))hero.position.z=testZ;
+   else hero.position.z=oldZ;
+  }
   hero.rotation.y=Math.atan2(moveDirection.x,moveDirection.z);
  }
  // Física vertical simples: impulso no salto, gravidade e colisão com o chão.
@@ -360,7 +372,7 @@ loop();
  console.error("Erro ao iniciar LifePolly:", error);
  const panel=document.createElement('pre');
  panel.style.cssText='position:fixed;inset:16px;padding:18px;overflow:auto;white-space:pre-wrap;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:13px monospace';
- panel.textContent='Falha ao iniciar o LifePolly\\n\\n'+(error.stack||error.message||error);
+ panel.textContent='Falha ao iniciar o LifePolly\n\n'+(error.stack||error.message||error);
  document.body.appendChild(panel);
 }
 }
@@ -375,7 +387,7 @@ loop();
   if(index>=sources.length){
    const panel=document.createElement('pre');
    panel.style.cssText='position:fixed;inset:16px;padding:18px;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:14px monospace;white-space:pre-wrap';
-   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\\nVerifique sua conexão e tente atualizar a página.';
+   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\nVerifique sua conexão e tente atualizar a página.';
    document.body.appendChild(panel);
    return;
   }
