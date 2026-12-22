@@ -69,6 +69,8 @@ for(const[k,sh,el,hip,knee,ft]of[[-1,'Bone.012','Bone.013','Bone.004','Bone.005'
 
 // Mapa escolar low-poly
 const world=new THREE.Group();S.add(world);
+// Escala ampliada do campus: aumenta a área construída sem esticar o jogador.
+world.scale.setScalar(1.6);
 const mat3=c=>new THREE.MeshLambertMaterial({color:c});
 const grass=mat3(0x78956b),concrete=mat3(0xb9b4a7),wall=mat3(0xe5dfcf),roof=mat3(0x788b91),wood=mat3(0x987451),blue=mat3(0x8eafbd),dark=mat3(0x46545a),court=mat3(0x648ca0),green=mat3(0x527a4e);
 function block(w,h,d,x,y,z,m,g=world){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
@@ -99,20 +101,20 @@ block(8,2.5,.35,0,1.25,29,dark);block(2.8,2.8,.45,0,1.4,29,wood);block(5,.2,2,0,
 for(const [x,z,s] of [[-37,-28,1.2],[-25,-28,.9],[-10,-28,1.1],[10,-28,1.2],[27,-27,1],[38,-20,1.1],[-39,15,1],[38,16,1.2],[-34,29,1.1],[31,30,1.1]])tree(x,z,s);
 block(7,2,.3,0,2,34,wood);
 
-hero.position.set(0,0,21);
+hero.position.set(0,0,34);
 hero.rotation.y=Math.PI;
 S.add(hero);
-let yaw=.55,pitch=.48,distance=62,drag=null;
+let yaw=.55,pitch=.48,distance=82,drag=null;
 function camera(){
  C.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,8+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance+3);
- C.lookAt(0,2,5);
+ C.lookAt(0,2,8);
 }
 camera();
 R.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};R.domElement.setPointerCapture(e.pointerId)});
 R.domElement.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};yaw-=dx*.008;pitch=Math.max(-.35,Math.min(.8,pitch+dy*.006));camera()});
 R.domElement.addEventListener('pointerup',()=>drag=null);
 R.domElement.addEventListener('pointercancel',()=>drag=null);
-R.domElement.addEventListener('wheel',e=>{distance=Math.max(28,Math.min(90,distance+e.deltaY*.035));camera();e.preventDefault()},{passive:false});
+R.domElement.addEventListener('wheel',e=>{distance=Math.max(38,Math.min(125,distance+e.deltaY*.045));camera();e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
 function loop(){requestAnimationFrame(loop);R.render(S,C)}
 loop();
