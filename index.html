@@ -11,10 +11,31 @@ body{font:14px system-ui,sans-serif;color:#eee}
 canvas{display:block;width:100%;height:100%;cursor:crosshair}
 body.locked canvas{cursor:none}
 #info{position:fixed;left:16px;bottom:14px;padding:9px 13px;border:1px solid #ffffff25;border-radius:8px;background:#17151de8;color:#e2deeb;font-size:12px;pointer-events:none;line-height:1.6}
+#interactHint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 14px;border:1px solid #ffffff35;border-radius:9px;background:#17151de8;color:#eee;font-size:13px;display:none;pointer-events:none;z-index:5}
+#computerUI{position:fixed;inset:0;background:#101923f5;color:#e8edf2;z-index:20;display:none;font:14px system-ui,sans-serif}
+#computerUI .desktop{position:absolute;inset:0;padding:28px;background:radial-gradient(ellipse at 30% 25%,#34566a,#182735 55%,#101820)}
+#computerUI .topbar{position:absolute;top:0;left:0;right:0;padding:10px 18px;background:#101820cc;display:flex;justify-content:space-between}
+#computerUI .icons{display:flex;gap:22px;margin-top:45px;flex-wrap:wrap}
+#computerUI button{border:1px solid #ffffff30;background:#263b4b;color:#f1f4f6;border-radius:9px;padding:12px 16px;cursor:pointer}
+#computerUI button:hover{background:#36566a}
+#computerUI .window{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,88vw);min-height:260px;background:#202d38;border:1px solid #718797;border-radius:12px;box-shadow:0 18px 70px #0009;padding:20px}
+#computerUI .window h2{margin:0 0 12px;font-size:20px}
+#computerUI .close{float:right}
 </style>
 </head>
 <body>
 <div id="info">Clique no jogo para capturar o mouse<br>WASD: mover · Shift: correr · Ctrl: agachar · Espaço: pular · Mouse: olhar · Scroll: zoom · Esc: liberar mouse</div>
+<div id="interactHint">E · Usar computador</div>
+<div id="computerUI">
+ <div class="desktop">
+  <div class="topbar"><span>LifePolly OS</span><span>Computador do quarto · <b id="computerClock">ONLINE</b></span></div>
+  <div class="icons">
+   <button data-app="files">▣ Arquivos</button><button data-app="web">◎ Navegador</button><button data-app="settings">⚙ Configurações</button>
+  </div>
+  <section class="window" id="computerWindow"><button class="close" id="closeApp">Fechar</button><h2 id="appTitle">Área de trabalho</h2><p id="appText">Bem-vindo ao computador do LifePolly.</p></section>
+  <div style="position:absolute;bottom:18px;left:22px;color:#c5d4df">E para interagir · Esc para sair</div>
+ </div>
+</div>
 <script>
 function initGame(){
 try {
@@ -67,7 +88,55 @@ roomBox(6.3,.16,.35,3.2,6.65,-13.35,trimMat);
 // Porta simples na parede direita
 roomBox(.12,4.5,2.5,13.78,2.25,8.2,trimMat);
 roomBox(.10,4.2,2.2,13.68,2.25,8.2,new THREE.MeshStandardMaterial({color:0x55443d,roughness:1}));
-// Lamparina suspensa no canto, afastada do jogador
+// Estação de computador low-poly junto à parede esquerda.
+const woodMat=new THREE.MeshStandardMaterial({color:0x79563d,roughness:.86});
+const woodEdge=new THREE.MeshStandardMaterial({color:0x4c3529,roughness:1});
+const darkPlastic=new THREE.MeshStandardMaterial({color:0x202832,roughness:.58,metalness:.12});
+const metalLeg=new THREE.MeshStandardMaterial({color:0x555c62,metalness:.65,roughness:.42});
+const screenMat=new THREE.MeshStandardMaterial({color:0x101b28,emissive:0x07121d,emissiveIntensity:.35,roughness:.3});
+const desk=new THREE.Group();desk.position.set(-11.25,0,-.8);room.add(desk);
+// Tampo, borda e quatro pés.
+const deskTop=new THREE.Mesh(new THREE.BoxGeometry(2.25,.14,4.8),woodMat);deskTop.position.set(0,1.78,0);desk.add(deskTop);
+const deskFront=new THREE.Mesh(new THREE.BoxGeometry(2.28,.08,.09),woodEdge);deskFront.position.set(0,1.68,2.36);desk.add(deskFront);
+for(const x of [-.94,.94])for(const z of [-2.05,2.05]){
+ const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,1.68,.13),metalLeg);leg.position.set(x,.84,z);desk.add(leg);
+}
+// Gabinete no lado esquerdo, abaixo do tampo.
+const tower=new THREE.Group();tower.position.set(-.62,.12,-1.62);desk.add(tower);
+const towerBody=new THREE.Mesh(new THREE.BoxGeometry(.68,1.48,.82),darkPlastic);towerBody.position.y=.74;tower.add(towerBody);
+const towerFront=new THREE.Mesh(new THREE.BoxGeometry(.025,1.36,.72),new THREE.MeshStandardMaterial({color:0x303b46,roughness:.5}));towerFront.position.set(.355,.74,0);tower.add(towerFront);
+const towerRing=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,16),new THREE.MeshBasicMaterial({color:0x6babb9}));towerRing.position.set(.372,1.12,-.12);towerRing.rotation.y=Math.PI/2;tower.add(towerRing);
+const powerLed=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0x73c8b9}));powerLed.position.set(.375,.48,.2);tower.add(powerLed);
+// Monitor orientado para o centro do quarto (+X).
+const monitor=new THREE.Group();monitor.position.set(-.88,1.88,-1.05);desk.add(monitor);
+const bezel=new THREE.Mesh(new THREE.BoxGeometry(.16,1.42,2.12),darkPlastic);monitor.add(bezel);
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.94,1.24),screenMat);screen.rotation.y=Math.PI/2;screen.position.x=.086;monitor.add(screen);
+const screenGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.82,1.12),new THREE.MeshBasicMaterial({color:0x142c3d}));screenGlow.rotation.y=Math.PI/2;screenGlow.position.x=.089;monitor.add(screenGlow);
+const stand=new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.16),metalLeg);stand.position.set(0,-.88,0);monitor.add(stand);
+const standFoot=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.56),metalLeg);standFoot.position.set(0,-1.08,0);monitor.add(standFoot);
+// Teclado e mouse no tampo.
+const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,1.18),darkPlastic);keyboard.position.set(-.15,1.9,.72);desk.add(keyboard);
+for(let row=0;row<4;row++)for(let col=0;col<13;col++){
+ const keycap=new THREE.Mesh(new THREE.BoxGeometry(.025,.018,.065),new THREE.MeshStandardMaterial({color:0x89939a,roughness:.7}));
+ keycap.position.set(-.078,1.944,.23+col*.077+row*.0);keycap.position.z=.28+col*.066;keycap.position.x=-.078+row*.028;desk.add(keycap);
+}
+const mouse=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),darkPlastic);mouse.scale.set(.65,.48,1);mouse.position.set(-.13,1.91,1.68);desk.add(mouse);
+// Cadeira com encosto, assento, coluna e base.
+const chair=new THREE.Group();chair.position.set(-8.25,0,-.8);room.add(chair);
+const chairMat=new THREE.MeshStandardMaterial({color:0x343e49,roughness:.85});
+const seat=new THREE.Mesh(new THREE.BoxGeometry(1.25,.22,1.25),chairMat);seat.position.y=1.02;chair.add(seat);
+const back=new THREE.Mesh(new THREE.BoxGeometry(.2,1.35,1.22),chairMat);back.position.set(-.52,1.72,0);chair.add(back);
+const chairPost=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.83,8),metalLeg);chairPost.position.y=.5;chair.add(chairPost);
+const chairBase=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.09,5),metalLeg);chairBase.position.y=.12;chair.add(chairBase);
+// Espelho de corpo inteiro na parede direita, antes da porta.
+const mirror=new THREE.Group();mirror.position.set(13.62,0,-4.6);mirror.rotation.y=-Math.PI/2;room.add(mirror);
+const mirrorFrameMat=new THREE.MeshStandardMaterial({color:0x896344,roughness:.8});
+const mirrorGlassMat=new THREE.MeshStandardMaterial({color:0x718995,metalness:.62,roughness:.16,emissive:0x17232a,emissiveIntensity:.18});
+const mirrorOuter=new THREE.Mesh(new THREE.BoxGeometry(1.02,2.65,.12),mirrorFrameMat);mirrorOuter.position.y=1.34;mirror.add(mirrorOuter);
+const mirrorSurface=new THREE.Mesh(new THREE.PlaneGeometry(.82,2.43),mirrorGlassMat);mirrorSurface.position.set(0,1.36,.067);mirror.add(mirrorSurface);
+const mirrorHighlight=new THREE.Mesh(new THREE.PlaneGeometry(.12,2.2),new THREE.MeshBasicMaterial({color:0xc7d9dc,transparent:true,opacity:.16}));mirrorHighlight.position.set(-.27,1.36,.071);mirror.add(mirrorHighlight);
+// A superfície usa material refletivo estilizado; não cria uma segunda câmera de renderização.
+\n// Lamparina suspensa no canto, afastada do jogador
 const lamp=new THREE.Group();lamp.position.set(-5.3,6.7,-3.5);room.add(lamp);
 const metalMat=new THREE.MeshStandardMaterial({color:0x51483e,metalness:.55,roughness:.5});
 const chain=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.05,6),metalMat);chain.position.y=.52;lamp.add(chain);
@@ -118,7 +187,27 @@ hero.rotation.y=Math.PI;
 S.add(hero);
 let yaw=.55,pitch=.22,distance=8.5;
 const keys=Object.create(null);
-const cameraTarget=new THREE.Vector3();
+let computerMode=false;
+const computerUI=document.getElementById('computerUI');
+const interactHint=document.getElementById('interactHint');
+const computerWindow=document.getElementById('computerWindow');
+const appTitle=document.getElementById('appTitle');
+const appText=document.getElementById('appText');
+function closeComputer(){
+ computerMode=false;computerUI.style.display='none';computerWindow.style.display='none';
+ for(const k in keys)keys[k]=false;
+}
+document.querySelectorAll('#computerUI [data-app]').forEach(button=>button.addEventListener('click',()=>{
+ const app=button.dataset.app;
+ const content={
+  files:['Arquivos','Este computador está vazio por enquanto. Aqui ficarão os arquivos e documentos do personagem.'],
+  web:['Navegador','O navegador simulado do LifePolly está pronto para receber funcionalidades próprias.'],
+  settings:['Configurações','Configurações do computador: interface, brilho e som serão adicionados em uma próxima etapa.']
+ }[app];
+ appTitle.textContent=content[0];appText.textContent=content[1];computerWindow.style.display='block';
+}));
+document.getElementById('closeApp').addEventListener('click',()=>computerWindow.style.display='none');
+\nconst cameraTarget=new THREE.Vector3();
 const cameraPosition=new THREE.Vector3();
 const moveDirection=new THREE.Vector3();
 const cameraForward=new THREE.Vector3();
@@ -192,6 +281,11 @@ function camera(smooth=false,dt=1){
 camera();
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
+ if(computerMode){e.preventDefault();if(k==='escape')closeComputer();return;}
+ if(k==='e'&&!e.repeat){
+  const nearDesk=Math.hypot(hero.position.x-(-8.9),hero.position.z-(-.8))<2.7;
+  if(nearDesk){computerMode=true;computerUI.style.display='block';if(document.pointerLockElement)document.exitPointerLock();return;}
+ }
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ','control','shift'].includes(k))e.preventDefault();
  if(k===' '&&!e.repeat&&grounded){verticalVelocity=7.4;grounded=false;}
  keys[k]=true;
@@ -241,6 +335,8 @@ function loop(){
  cameraForward.set(Math.sin(yaw),0,Math.cos(yaw));
  cameraRight.set(Math.cos(yaw),0,-Math.sin(yaw));
  moveDirection.addScaledVector(cameraForward,forward).addScaledVector(cameraRight,sideways);
+ const nearDesk=Math.hypot(hero.position.x-(-8.9),hero.position.z-(-.8))<2.7;
+ interactHint.style.display=nearDesk&&!computerMode?'block':'none';
  const moving=moveDirection.lengthSq()>0;
  if(moving){
   moveDirection.normalize();
