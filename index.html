@@ -15,8 +15,9 @@ canvas:active{cursor:grabbing}
 </head>
 <body>
 <div id="info">LifePolly · Escola low-poly | Arraste para girar · Scroll para zoom</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+function initGame(){
+try {
 const M={"bones":[["Bone",null,[0.0,3.871,-0.0]],["Bone.001",null,[0.0,3.871,-0.0]],["Bone.002","Bone.001",[0.0,3.171,-0.0]],["Bone.003","Bone.002",[0.0,2.771,-0.0]],["Bone.004","Bone.003",[-0.2,2.371,-0.0]],["Bone.005","Bone.004",[-0.321,1.802,-0.0]],["Bone.006","Bone.005",[-0.51,0.922,-0.0]],["Bone.007","Bone.002",[0.0,2.771,-0.0]],["Bone.008","Bone.007",[0.2,2.371,-0.0]],["Bone.009","Bone.008",[0.3,1.871,-0.0]],["Bone.010","Bone.009",[0.505,0.916,-0.0]],["Bone.011",null,[0.0,3.871,-0.0]],["Bone.012","Bone.011",[-0.336,3.509,-0.0]],["Bone.013","Bone.012",[-0.595,2.879,-0.0]],["Bone.014",null,[0.0,3.871,-0.0]],["Bone.015","Bone.014",[0.3,3.471,-0.0]],["Bone.016","Bone.015",[0.6,2.771,-0.0]]]};
 const R=new THREE.WebGLRenderer({antialias:true,alpha:false});
 R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -113,6 +114,37 @@ R.domElement.addEventListener('wheel',e=>{distance=Math.max(28,Math.min(90,dista
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
 function loop(){requestAnimationFrame(loop);R.render(S,C)}
 loop();
+} catch(error) {
+ console.error("Erro ao iniciar LifePolly:", error);
+ const panel=document.createElement('pre');
+ panel.style.cssText='position:fixed;inset:16px;padding:18px;overflow:auto;white-space:pre-wrap;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:13px monospace';
+ panel.textContent='Falha ao iniciar o LifePolly\\n\\n'+(error.stack||error.message||error);
+ document.body.appendChild(panel);
+}
+}
+(function loadThree(){
+ const sources=[
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+  'https://unpkg.com/three@0.128.0/build/three.min.js'
+ ];
+ let index=0;
+ function next(){
+  if(index>=sources.length){
+   const panel=document.createElement('pre');
+   panel.style.cssText='position:fixed;inset:16px;padding:18px;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:14px monospace;white-space:pre-wrap';
+   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\\nVerifique sua conexão e tente atualizar a página.';
+   document.body.appendChild(panel);
+   return;
+  }
+  const script=document.createElement('script');
+  script.src=sources[index++];
+  script.onload=()=>initGame();
+  script.onerror=()=>next();
+  document.head.appendChild(script);
+ }
+ next();
+})();
 </script>
 </body>
 </html>
