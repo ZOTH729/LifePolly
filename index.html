@@ -126,15 +126,16 @@ const cameraRight=new THREE.Vector3();
 const clock=new THREE.Clock();
 const moveSpeed=5.2;
 // Pose original dos ossos, usada como base da animação procedural.
-const walkBoneNames=['Bone.001','Bone.004','Bone.005','Bone.006','Bone.008','Bone.009','Bone.010','Bone.012','Bone.013','Bone.015','Bone.016'];
+const walkBoneNames=['Bone.001','Bone.002','Bone.003','Bone.004','Bone.005','Bone.006','Bone.008','Bone.009','Bone.010','Bone.012','Bone.013','Bone.015','Bone.016'];
 const restPose={};
 for(const name of walkBoneNames) restPose[name]=B[name].rotation.clone();
-let walkBlend=0,crouchBlend=0;
+let walkBlend=0,crouchBlend=0,jumpBlend=0;
 let jumpHeight=0,verticalVelocity=0,grounded=true;
 function animateWalk(dt,moving,speedMode,crouching){
  const target=moving?1:0;
  walkBlend+=(target-walkBlend)*(1-Math.exp(-10*dt));
- crouchBlend+=( (crouching?1:0)-crouchBlend )*(1-Math.exp(-12*dt));
+ crouchBlend+=((crouching&&grounded?1:0)-crouchBlend)*(1-Math.exp(-10*dt));
+ jumpBlend+=((grounded?0:1)-jumpBlend)*(1-Math.exp(-15*dt));
  const pace=speedMode==='run'?15.5:(crouching?6.2:9.2);
  const phase=clock.elapsedTime*pace;
  const swing=Math.sin(phase)*walkBlend;
@@ -143,27 +144,45 @@ function animateWalk(dt,moving,speedMode,crouching){
  const oppositeLift=Math.max(0,Math.sin(phase+Math.PI));
  const setX=(name,value)=>{B[name].rotation.x=restPose[name].x+value;};
  const setZ=(name,value)=>{B[name].rotation.z=restPose[name].z+value;};
- // Agachamento: joelhos flexionados, tronco inclinado e corpo mais baixo.
- const crouchLeg=.72*crouchBlend;
- setX('Bone.004',swing*(speedMode==='run'?.58:.48)+crouchLeg);
- setX('Bone.005',lift*.52*walkBlend+crouchLeg*.35);
- setX('Bone.006',-lift*.16*walkBlend);
- setX('Bone.008',opposite*(speedMode==='run'?.58:.48)+crouchLeg);
- setX('Bone.009',oppositeLift*.52*walkBlend+crouchLeg*.35);
- setX('Bone.010',-oppositeLift*.16*walkBlend);
- setX('Bone.012',opposite*.38-crouchBlend*.16);
+
+ // Agachamento articulado: quadril e joelhos flexionam; tronco inclina.
+ // Não escalamos o modelo inteiro, então cabeça e roupas mantêm proporções.
+ const crouch=crouchBlend;
+ setX('Bone.002',-0.10*crouch);
+ setX('Bone.003',-0.22*crouch);
+ setX('Bone.004',swing*(speedMode==='run'?.58:.48)+.48*crouch);
+ setX('Bone.005',lift*.52*walkBlend-.88*crouch);
+ setX('Bone.006',-lift*.16*walkBlend+.18*crouch);
+ setX('Bone.008',opposite*(speedMode==='run'?.58:.48)+.48*crouch);
+ setX('Bone.009',oppositeLift*.52*walkBlend-.88*crouch);
+ setX('Bone.010',-oppositeLift*.16*walkBlend+.18*crouch);
+
+ // Braços acompanham a passada e recuam levemente no agachamento.
+ setX('Bone.012',opposite*.38-.12*crouch);
  setX('Bone.013',-oppositeLift*.12*walkBlend);
- setX('Bone.015',swing*.38-crouchBlend*.16);
+ setX('Bone.015',swing*.38-.12*crouch);
  setX('Bone.016',-lift*.12*walkBlend);
- setX('Bone.001',Math.sin(phase*2)*.025*walkBlend+crouchBlend*.13);
+ setX('Bone.001',Math.sin(phase*2)*.025*walkBlend+.16*crouch);
  setZ('Bone.001',Math.sin(phase)*.018*walkBlend);
- // O agachamento comprime o modelo a partir dos pés, sem alterar a malha.
- hero.scale.y=1-.28*crouchBlend;
+
+ // Salto: braços sobem, pernas recolhem no ar e tronco estabiliza.
+ const airborne=jumpBlend;
+ setX('Bone.002',B['Bone.002'].rotation.x-airborne*.10);
+ setX('Bone.004',B['Bone.004'].rotation.x+airborne*.22);
+ setX('Bone.005',B['Bone.005'].rotation.x-airborne*.62);
+ setX('Bone.008',B['Bone.008'].rotation.x+airborne*.22);
+ setX('Bone.009',B['Bone.009'].rotation.x-airborne*.62);
+ setX('Bone.012',B['Bone.012'].rotation.x-airborne*.9);
+ setX('Bone.015',B['Bone.015'].rotation.x-airborne*.9);
+ setZ('Bone.012',airborne*-.18);
+ setZ('Bone.015',airborne*.18);
+
  const bounce=grounded?Math.abs(Math.sin(phase*2))*.045*walkBlend:0;
+ hero.scale.y=1;
  hero.position.y=jumpHeight+bounce;
 }
 function camera(smooth=false,dt=1){
- const targetHeight=2.35*hero.scale.y;
+ const targetHeight=2.35;
  cameraTarget.set(hero.position.x,targetHeight+hero.position.y,hero.position.z);
  cameraPosition.set(hero.position.x+Math.sin(yaw)*Math.cos(pitch)*distance,targetHeight+hero.position.y+Math.sin(pitch)*distance+1.6,hero.position.z+Math.cos(yaw)*Math.cos(pitch)*distance);
  if(smooth) C.position.lerp(cameraPosition,1-Math.exp(-7*dt));
