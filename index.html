@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LifePolly · Jogador</title>
+<title>LifePolly · Escola Low Poly</title>
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111018}
@@ -14,7 +14,7 @@ canvas:active{cursor:grabbing}
 </style>
 </head>
 <body>
-<div id="info">Arraste para girar · Scroll para aproximar</div>
+<div id="info">LifePolly · Escola low-poly | Arraste para girar · Scroll para zoom</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const M={"bones":[["Bone",null,[0.0,3.871,-0.0]],["Bone.001",null,[0.0,3.871,-0.0]],["Bone.002","Bone.001",[0.0,3.171,-0.0]],["Bone.003","Bone.002",[0.0,2.771,-0.0]],["Bone.004","Bone.003",[-0.2,2.371,-0.0]],["Bone.005","Bone.004",[-0.321,1.802,-0.0]],["Bone.006","Bone.005",[-0.51,0.922,-0.0]],["Bone.007","Bone.002",[0.0,2.771,-0.0]],["Bone.008","Bone.007",[0.2,2.371,-0.0]],["Bone.009","Bone.008",[0.3,1.871,-0.0]],["Bone.010","Bone.009",[0.505,0.916,-0.0]],["Bone.011",null,[0.0,3.871,-0.0]],["Bone.012","Bone.011",[-0.336,3.509,-0.0]],["Bone.013","Bone.012",[-0.595,2.879,-0.0]],["Bone.014",null,[0.0,3.871,-0.0]],["Bone.015","Bone.014",[0.3,3.471,-0.0]],["Bone.016","Bone.015",[0.6,2.771,-0.0]]]};
@@ -63,20 +63,53 @@ for(const[k,sh,el,hip,knee,ft]of[[-1,'Bone.012','Bone.013','Bone.004','Bone.005'
  box(ft,.72,.3,.94,[k*.46,.4,.06],PANT);
  box(ft,.75,.13,1,[k*.46,.265,.07],W);
  box(ft,.7,.22,.3,[k*.46,.39,.44],W)}
-S.add(hero);
+
+// Mapa escolar low-poly
+const world=new THREE.Group();S.add(world);
+const mat3=c=>new THREE.MeshLambertMaterial({color:c});
+const grass=mat3(0x78956b),concrete=mat3(0xb9b4a7),wall=mat3(0xe5dfcf),roof=mat3(0x788b91),wood=mat3(0x987451),blue=mat3(0x8eafbd),dark=mat3(0x46545a),court=mat3(0x648ca0),green=mat3(0x527a4e);
+function block(w,h,d,x,y,z,m,g=world){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);block(.45*s,2*s,.45*s,0,s,0,wood,g);for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.ConeGeometry((1.5-i*.25)*s,2.1*s,5),green);t.position.y=(2.2+i*1.15)*s;g.add(t)}}
+block(82,.25,70,0,-.2,0,grass);
+block(42,.12,5,0,-.02,23,concrete);block(5,.14,29,0,.02,7,concrete);
+// Prédio principal sem cobertura para visualizar os ambientes
+block(40,.35,27,0,.05,-7,concrete);
+block(40,5.5,.65,0,2.8,-20.2,wall);block(.65,5.5,27,-19.7,2.8,-7,wall);block(.65,5.5,27,19.7,2.8,-7,wall);block(40,5.5,.65,0,2.8,6.2,wall);
+block(37,.12,3.8,0,.28,-7,mat3(0xc9bda9));
+for(const x of [-14,-5,5,14]){block(.22,4.6,.18,x,2.55,-13.2,wall);block(.22,4.6,.18,x,2.55,-.8,wall)}
+for(const x of [-15,-5,5,15]){block(8.8,4.4,.25,x,2.5,-15.4,wall);block(8.8,4.4,.25,x,2.5,1.2,wall)}
+for(const z of [-16,-11,-5,0]){block(.12,1.5,2.2,-19.32,3,z,blue);block(.12,1.5,2.2,19.32,3,z,blue)}
+for(const x of [-14,-9,-4,1,6,11,16])for(const z of [-12,-3]){block(1.8,.18,1,x,.95,z,wood);for(const dx of [-.7,.7])for(const dz of [-.35,.35])block(.12,.9,.12,x+dx,.48,z+dz,dark)}
+// Quadra
+block(17,.25,25,-30,.05,-7,court);
+for(const x of [-38.3,-21.7])block(.12,.04,25,x,.2,-7,wall);
+for(const z of [-19.3,5.3])block(17,.04,.12,-30,.2,z,wall);
+block(.12,.04,25,-30,.21,-7,wall);block(17,.04,.12,-30,.21,-7,wall);
+// Refeitório independente
+block(15,.3,12,29,.05,-9,concrete);block(15,4.2,.35,29,2.1,-15,wall);block(.35,4.2,12,21.5,2.1,-9,wall);block(.35,4.2,12,36.5,2.1,-9,wall);
+for(const x of [25,29,33]){block(2,.18,1.1,x,.9,-8,wood);block(1.8,.12,.8,x,.55,-8,wood)}
+// Pátio central
+block(27,.12,13,0,.05,17,mat3(0xcbbd9f));block(5,.2,5,0,.2,17,green);
+for(const x of [-10,10]){block(4,.55,.8,x,.45,17,wood);block(.18,.8,.18,x-1.6,.4,17,dark);block(.18,.8,.18,x+1.6,.4,17,dark)}
+// Entrada e caminhos
+block(8,2.5,.35,0,1.25,29,dark);block(2.8,2.8,.45,0,1.4,29,wood);block(5,.2,2,0,.12,25,concrete);
+for(const [x,z,s] of [[-37,-28,1.2],[-25,-28,.9],[-10,-28,1.1],[10,-28,1.2],[27,-27,1],[38,-20,1.1],[-39,15,1],[38,16,1.2],[-34,29,1.1],[31,30,1.1]])tree(x,z,s);
+block(7,2,.3,0,2,34,wood);
+
+hero.position.set(0,0,21);
 hero.rotation.y=Math.PI;
 S.add(hero);
-let yaw=.55,pitch=.12,distance=9,drag=null;
+let yaw=.55,pitch=.48,distance=62,drag=null;
 function camera(){
- C.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,2.5+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance);
- C.lookAt(0,2.5,0);
+ C.position.set(Math.sin(yaw)*Math.cos(pitch)*distance,8+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance+3);
+ C.lookAt(0,2,5);
 }
 camera();
 R.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};R.domElement.setPointerCapture(e.pointerId)});
 R.domElement.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};yaw-=dx*.008;pitch=Math.max(-.35,Math.min(.8,pitch+dy*.006));camera()});
 R.domElement.addEventListener('pointerup',()=>drag=null);
 R.domElement.addEventListener('pointercancel',()=>drag=null);
-R.domElement.addEventListener('wheel',e=>{distance=Math.max(5,Math.min(16,distance+e.deltaY*.01));camera();e.preventDefault()},{passive:false});
+R.domElement.addEventListener('wheel',e=>{distance=Math.max(28,Math.min(90,distance+e.deltaY*.035));camera();e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()});
 function loop(){requestAnimationFrame(loop);R.render(S,C)}
 loop();
