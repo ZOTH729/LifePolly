@@ -105,7 +105,7 @@ const desk=new THREE.Group();desk.position.set(-11.25,0,-.8);room.add(desk);
 const deskTop=new THREE.Mesh(new THREE.BoxGeometry(2.25,.14,4.8),woodMat);deskTop.position.set(0,1.78,0);desk.add(deskTop);
 const deskFront=new THREE.Mesh(new THREE.BoxGeometry(2.28,.08,.09),woodEdge);deskFront.position.set(0,1.68,2.36);desk.add(deskFront);
 for(const x of [-.94,.94])for(const z of [-2.05,2.05]){
- const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,1.68,.13),metalLeg);leg.position.set(x,.84,z);desk.add(leg);
+ const leg=new THREE.Mesh(new THREE.BoxGeometry(.13,1.72,.13),metalLeg);leg.position.set(x,.86,z);desk.add(leg);
 }
 // Gabinete no lado esquerdo, abaixo do tampo.
 const tower=new THREE.Group();tower.position.set(-.42,.12,-1.48);desk.add(tower);
@@ -121,10 +121,10 @@ const screenGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.82,1.12),new THREE.Mes
 const stand=new THREE.Mesh(new THREE.BoxGeometry(.12,.68,.16),metalLeg);stand.position.set(0,-.37,0);monitor.add(stand);
 const standFoot=new THREE.Mesh(new THREE.BoxGeometry(.52,.07,.56),metalLeg);standFoot.position.set(0,-.04,0);monitor.add(standFoot);
 // Teclado e mouse no tampo.
-const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,1.18),darkPlastic);keyboard.position.set(-.15,1.9,.72);desk.add(keyboard);
+const keyboard=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,1.18),darkPlastic);keyboard.position.set(-.15,1.885,.72);desk.add(keyboard);
 for(let row=0;row<4;row++)for(let col=0;col<13;col++){
  const keycap=new THREE.Mesh(new THREE.BoxGeometry(.025,.018,.065),new THREE.MeshStandardMaterial({color:0x89939a,roughness:.7}));
- keycap.position.set(-.195+row*.03,1.944,.28+col*.066);desk.add(keycap);
+ keycap.position.set(-.195+row*.03,1.929,.28+col*.066);desk.add(keycap);
 }
 const mouse=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),darkPlastic);mouse.scale.set(.65,.48,1);mouse.position.set(-.13,1.91,1.68);desk.add(mouse);
 // Cadeira com encosto, assento, coluna e base.
@@ -189,7 +189,8 @@ for(const[k,sh,el,hip,knee,ft]of[[-1,'Bone.012','Bone.013','Bone.004','Bone.005'
 
 // Cena limpa: somente o modelo do jogador.
 
-// Ajuste de altura: a sola do modelo termina em y=0.20 e o piso em y=-0.045.\nhero.position.set(0,.245,0);
+// Ajuste de altura: a sola do modelo termina em y=0.20 e o piso em y=-0.045.
+hero.position.set(0,.245,0);
 hero.rotation.y=Math.PI;
 S.add(hero);
 let yaw=.55,pitch=.22,distance=8.5;
