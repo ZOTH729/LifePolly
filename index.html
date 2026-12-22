@@ -167,13 +167,13 @@ function animateWalk(dt,moving,speedMode,crouching){
 
  // Salto: braços sobem, pernas recolhem no ar e tronco estabiliza.
  const airborne=jumpBlend;
- setX('Bone.002',B['Bone.002'].rotation.x-airborne*.10);
- setX('Bone.004',B['Bone.004'].rotation.x+airborne*.22);
- setX('Bone.005',B['Bone.005'].rotation.x-airborne*.62);
- setX('Bone.008',B['Bone.008'].rotation.x+airborne*.22);
- setX('Bone.009',B['Bone.009'].rotation.x-airborne*.62);
- setX('Bone.012',B['Bone.012'].rotation.x-airborne*.9);
- setX('Bone.015',B['Bone.015'].rotation.x-airborne*.9);
+ setX('Bone.002',-.10*crouch-airborne*.10);
+ setX('Bone.004',swing*(speedMode==='run'?.58:.48)+.48*crouch+.22*airborne);
+ setX('Bone.005',lift*.52*walkBlend-.88*crouch-.62*airborne);
+ setX('Bone.008',opposite*(speedMode==='run'?.58:.48)+.48*crouch+.22*airborne);
+ setX('Bone.009',oppositeLift*.52*walkBlend-.88*crouch-.62*airborne);
+ setX('Bone.012',opposite*.38-.12*crouch-.9*airborne);
+ setX('Bone.015',swing*.38-.12*crouch-.9*airborne);
  setZ('Bone.012',airborne*-.18);
  setZ('Bone.015',airborne*.18);
 
