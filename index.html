@@ -343,18 +343,12 @@ function loop(){
  if(moving){
   moveDirection.normalize();
   const oldX=hero.position.x,oldZ=hero.position.z;
-  hero.position.addScaledVector(moveDirection,currentSpeed*dt);
-  // Mantém o personagem dentro do quarto, com margem para não atravessar paredes.
-  hero.position.x=Math.max(-13,Math.min(13,hero.position.x));
-  hero.position.z=Math.max(-13,Math.min(13,hero.position.z));
-  // Colisão simples com o volume da mesa, no plano XZ.
-  const inDesk=hero.position.x>-12.65&&hero.position.x<-9.85&&hero.position.z>-3.45&&hero.position.z<1.85;
-  if(inDesk){
-   const testX=hero.position.x,testZ=hero.position.z;
-   hero.position.x=oldX;
-   if(!(hero.position.x>-12.65&&hero.position.x<-9.85&&testZ>-3.45&&testZ<1.85))hero.position.z=testZ;
-   else hero.position.z=oldZ;
-  }
+  const insideDesk=(x,z)=>x>-12.65&&x<-9.85&&z>-3.45&&z<1.85;
+  // Resolve cada eixo separadamente para permitir deslizar ao longo da mesa.
+  const nextX=Math.max(-13,Math.min(13,oldX+moveDirection.x*currentSpeed*dt));
+  if(!insideDesk(nextX,oldZ))hero.position.x=nextX;
+  const nextZ=Math.max(-13,Math.min(13,oldZ+moveDirection.z*currentSpeed*dt));
+  if(!insideDesk(hero.position.x,nextZ))hero.position.z=nextZ;
   hero.rotation.y=Math.atan2(moveDirection.x,moveDirection.z);
  }
  // Física vertical simples: impulso no salto, gravidade e colisão com o chão.
