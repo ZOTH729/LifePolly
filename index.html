@@ -136,7 +136,8 @@ const mirrorOuter=new THREE.Mesh(new THREE.BoxGeometry(1.02,2.65,.12),mirrorFram
 const mirrorSurface=new THREE.Mesh(new THREE.PlaneGeometry(.82,2.43),mirrorGlassMat);mirrorSurface.position.set(0,1.36,.067);mirror.add(mirrorSurface);
 const mirrorHighlight=new THREE.Mesh(new THREE.PlaneGeometry(.12,2.2),new THREE.MeshBasicMaterial({color:0xc7d9dc,transparent:true,opacity:.16}));mirrorHighlight.position.set(-.27,1.36,.071);mirror.add(mirrorHighlight);
 // A superfície usa material refletivo estilizado; não cria uma segunda câmera de renderização.
-\n// Lamparina suspensa no canto, afastada do jogador
+
+// Lamparina suspensa no canto, afastada do jogador
 const lamp=new THREE.Group();lamp.position.set(-5.3,6.7,-3.5);room.add(lamp);
 const metalMat=new THREE.MeshStandardMaterial({color:0x51483e,metalness:.55,roughness:.5});
 const chain=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.05,6),metalMat);chain.position.y=.52;lamp.add(chain);
@@ -207,7 +208,8 @@ document.querySelectorAll('#computerUI [data-app]').forEach(button=>button.addEv
  appTitle.textContent=content[0];appText.textContent=content[1];computerWindow.style.display='block';
 }));
 document.getElementById('closeApp').addEventListener('click',()=>computerWindow.style.display='none');
-\nconst cameraTarget=new THREE.Vector3();
+
+const cameraTarget=new THREE.Vector3();
 const cameraPosition=new THREE.Vector3();
 const moveDirection=new THREE.Vector3();
 const cameraForward=new THREE.Vector3();
@@ -358,7 +360,9 @@ loop();
  console.error("Erro ao iniciar LifePolly:", error);
  const panel=document.createElement('pre');
  panel.style.cssText='position:fixed;inset:16px;padding:18px;overflow:auto;white-space:pre-wrap;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:13px monospace';
- panel.textContent='Falha ao iniciar o LifePolly\\n\\n'+(error.stack||error.message||error);
+ panel.textContent='Falha ao iniciar o LifePolly\
+\
+'+(error.stack||error.message||error);
  document.body.appendChild(panel);
 }
 }
@@ -373,7 +377,8 @@ loop();
   if(index>=sources.length){
    const panel=document.createElement('pre');
    panel.style.cssText='position:fixed;inset:16px;padding:18px;background:#211820;color:#ffd6d6;border:1px solid #a44;border-radius:10px;z-index:10;font:14px monospace;white-space:pre-wrap';
-   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\\nVerifique sua conexão e tente atualizar a página.';
+   panel.textContent='Não foi possível carregar a biblioteca 3D (Three.js).\
+Verifique sua conexão e tente atualizar a página.';
    document.body.appendChild(panel);
    return;
   }
