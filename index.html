@@ -133,7 +133,7 @@ addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerW
 function loop(){
  requestAnimationFrame(loop);
  const dt=Math.min(clock.getDelta(),.05);
- const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+ const forward=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
  const sideways=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  moveDirection.set(0,0,0);
  cameraForward.set(Math.sin(yaw),0,Math.cos(yaw));
